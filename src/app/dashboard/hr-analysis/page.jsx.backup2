@@ -1,0 +1,80 @@
+"use client"
+
+import React, { useState, useEffect } from 'react';
+              </div >
+              <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-800 mb-2 lg:mb-3">Verify OTP</h3>
+              <p className="text-sm lg:text-base text-gray-600">
+                Enter OTP to download:
+              </p>
+              <p className="text-sm lg:text-base font-semibold text-purple-700 mt-1 lg:mt-2 truncate px-2">
+                "{selectedDocument}"
+              </p>
+            </div >
+
+            <div className="mb-6 lg:mb-8">
+              <input
+                type="text"
+                placeholder="Enter OTP"
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                maxLength={6}
+                className="w-full px-4 py-3 sm:py-4 lg:py-5 text-center text-2xl sm:text-3xl lg:text-4xl font-bold border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:outline-none tracking-widest"
+              />
+            </div>
+
+            <div className="mb-6 lg:mb-8 text-center">
+              {canResend ? (
+                <button
+                  onClick={handleResendOtp}
+                  className="text-sm lg:text-base text-purple-600 hover:text-purple-700 font-semibold"
+                >
+                  Resend the OTP
+                </button>
+              ) : (
+                <p className="text-sm lg:text-base text-gray-600">
+                  Resend the OTP in{' '}
+                  <span className="font-semibold text-purple-600">
+                    {String(Math.floor(timer / 60)).padStart(2, '0')}:{String(timer % 60).padStart(2, '0')}
+                  </span>
+                </p>
+              )}
+            </div>
+
+            <div className="flex gap-3 lg:gap-4">
+              <button
+                onClick={() => {
+                  setOtpModalOpen(false);
+                  setSelectedDocument(null);
+                  setOtp('');
+                  setTimer(60);
+                  setCanResend(false);
+                }}
+                className="flex-1 py-3 lg:py-4 px-4 lg:px-6 bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm lg:text-base font-semibold rounded-xl transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleVerifyOtp}
+                disabled={otp.length !== 6}
+                className="flex-1 py-3 lg:py-4 px-4 lg:px-6 bg-purple-600 hover:bg-purple-700 text-white text-sm lg:text-base font-semibold rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
+              >
+                Download
+              </button>
+            </div>
+          </div >
+        </div >
+      )}
+
+{/* Global CSS for hiding scrollbar */ }
+<style jsx global>{`
+        .scrollbar-hide {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+        }
+      `}</style>
+    </div >
+  );
+}

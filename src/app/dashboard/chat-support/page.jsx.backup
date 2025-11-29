@@ -1,0 +1,139 @@
+'use client';
+
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { ArrowLeft, Send, Menu, X, Phone, Search } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useSocket } from '@/contexts/SocketContext';
+import { chatAPI } from '@/lib/apiClient';
+import toast from 'react-hot-toast';
+
+export default function ChatSupportPage() {
+  const router = useRouter();
+  const { socket, isConnected } = useSocket();
+  const [chats, setChats] = useState([]);
+  const [selectedChat, setSelectedChat] = useState(null);
+  const [message, setMessage] = useState('');
+  const [activeTab, setActiveTab] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [typingUsers, setTypingUsers] = useState({});
+  const messagesEndRef = useRef(null);
+  const inputRef = useRef(null);
+  const typingTimeoutRef = useRef(null);
+
+  const tabs = ['All', 'Hot', 'Warm', 'Cold'];
+
+  // Fetch conversations on mount
+  useEffect(() => {
+    const fetchConversations = async () => {
+      try {
+        setLoading(true);
+        const response = await chatAPI.getConversations();
+
+        // Transform API data to match UI format
+        const transformedChats = response.data.map(conv => ({
+          id: conv.id,
+          name: Object.values(conv.participantNames).find(name => name !== 'Support Agent') || 'Unknown User',
+          avatar: Object.values(conv.participantNames).find(name => name !== 'Support Agent')?.split(' ').map(n => n[0]).join('') || 'U',
+          lastMessage: conv.lastMessage,
+          time: formatTime(conv.lastMessageTime),
+          unread: conv.unreadCount,
+          tag: conv.tag,
+          messages: []
+        }));
+
+        setChats(transformedChats);
+      } catch (error) {
+        console.error('Error fetching conversations:', error);
+        toast.error('Failed to load conversations');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchConversations();
+                      <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                      <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                      <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                    </div >
+                  </div >
+                </div >
+              )
+}
+
+<div ref={messagesEndRef} />
+            </div >
+
+  {/* Message Input */ }
+  < div className = "bg-gray-100 p-4 lg:p-6 border-t border-gray-200" >
+    <div className="max-w-4xl mx-auto flex items-center gap-2 lg:gap-3 bg-white rounded-full px-4 lg:px-6 py-2 lg:py-3 shadow-sm border border-gray-200">
+      <input
+        ref={inputRef}
+        type="text"
+        placeholder={isConnected ? "Type a message..." : "Connecting..."}
+        value={message}
+        onChange={handleInputChange}
+        onKeyPress={handleKeyPress}
+        disabled={isSending || !isConnected}
+        className="flex-1 bg-transparent text-gray-900 placeholder-gray-400 focus:outline-none text-sm lg:text-base py-2"
+        aria-label="Type your message"
+      />
+      <button
+        onClick={handleSendMessage}
+        disabled={!message.trim() || isSending || !isConnected}
+        className="p-2.5 lg:p-3 bg-linear-to-r from-indigo-900 to-purple-900 text-white rounded-full hover:shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+        aria-label="Send message"
+      >
+        <Send size={16} className="lg:w-5 lg:h-5" />
+      </button>
+    </div>
+            </div >
+          </>
+        ) : (
+  // Empty State
+  <div className="flex-1 flex flex-col items-center justify-center p-8 text-center relative overflow-hidden">
+    {/* Background Pattern */}
+    <div
+      className="absolute inset-0"
+      style={{
+        backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
+      }}
+    />
+
+    <button
+      onClick={() => setIsSidebarOpen(true)}
+      className="lg:hidden mb-6 px-6 py-3 bg-white/20 backdrop-blur-sm text-white rounded-lg hover:bg-white/30 transition border border-white/30 relative z-10 text-sm lg:text-base font-medium"
+    >
+      Open Chats
+    </button>
+
+    {/* Illustration */}
+    <div className="relative z-10 mb-8">
+      <div className="text-7xl lg:text-9xl">🤝</div>
+    </div>
+
+    {/* Text */}
+    <div className="relative z-10">
+      <h2 className="text-2xl lg:text-3xl xl:text-4xl font-bold text-white mb-2 tracking-wide">
+        HELPING THE
+      </h2>
+      <h3 className="text-xl lg:text-2xl xl:text-3xl font-semibold text-white/90 tracking-wide">
+        COMMUNITY
+      </h3>
+      <p className="mt-4 text-white/70 text-sm lg:text-base max-w-md">
+        Select a conversation from the sidebar to start chatting with customers
+      </p>
+      {!isConnected && (
+        <p className="mt-2 text-yellow-300 text-sm">
+          Connecting to chat server...
+        </p>
+      )}
+    </div>
+  </div>
+)}
+      </main >
+    </div >
+  );
+}
